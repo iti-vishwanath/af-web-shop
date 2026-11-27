@@ -1,0 +1,11 @@
+name = "af-web-s2s-relay"
+main = "worker.mjs"
+compatibility_date = "2025-01-01"
+
+[vars]
+# unified_app_id of your web app in AppsFlyer: website-<domain>
+APP_ID = "website-REPLACE_WITH_YOUR_DOMAIN"
+# Exact origin(s) of your GitHub Pages site, comma separated. No trailing slash.
+ALLOWED_ORIGINS = "https://REPLACE_WITH_USER.github.io"
+
+# The token is a secret, never a var:  npx wrangler secret put AF_S2S_TOKEN

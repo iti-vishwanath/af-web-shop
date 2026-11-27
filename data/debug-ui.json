@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "_comment": "Common Debug Drawer / Inspector layout. Every platform implements these sections and control ids by hand (native widgets), and MUST expose each id as its UI-automation identifier: Android Modifier.testTag, iOS accessibilityIdentifier, RN testID, Flutter ValueKey/Semantics identifier. scripts/check-contract.sh greps each platform's source for every id. `platforms` omitted = all; platform-only controls are hidden (or disabled with a note) elsewhere but the id string must still exist in that codebase's source for the contract check, so declare them in the shared id list constant.",
+  "triggers": ["shake", "three-finger-tap", "floating-button"],
+  "triggerIds": { "floatingButton": "af.debug.fab", "drawer": "af.debug.drawer", "close": "af.debug.close" },
+  "sections": [
+    {
+      "id": "config", "title": "Config",
+      "controls": [
+        { "id": "af.config.devKey", "type": "text", "bind": "devKey" },
+        { "id": "af.config.appId", "type": "text", "bind": "appId" },
+        { "id": "af.config.customerUserId", "type": "text", "bind": "customerUserId" },
+        { "id": "af.config.isDebug", "type": "switch", "bind": "isDebug" },
+        { "id": "af.config.waitForATT", "type": "switch", "bind": "waitForATT", "platforms": ["ios"] },
+        { "id": "af.config.manualStart", "type": "switch", "bind": "manualStart" },
+        { "id": "af.config.startDelayMs", "type": "number", "bind": "startDelayMs" },
+        { "id": "af.config.anonymizeUser", "type": "switch", "bind": "anonymizeUser" },
+        { "id": "af.config.host", "type": "text", "bind": "host" },
+        { "id": "af.config.hostPrefix", "type": "text", "bind": "hostPrefix" },
+        { "id": "af.config.minTimeBetweenSessions", "type": "number", "bind": "minTimeBetweenSessions" },
+        { "id": "af.config.deepLinkTimeoutMs", "type": "number", "bind": "deepLinkTimeoutMs" },
+        { "id": "af.config.oneLinkHost", "type": "text", "bind": "oneLinkHost" },
+        { "id": "af.config.oneLinkTemplateId", "type": "text", "bind": "oneLinkTemplateId" },
+        { "id": "af.config.currencyCode", "type": "text", "bind": "currencyCode" },
+        { "id": "af.config.disableAdvertisingIdentifiers", "type": "switch", "bind": "disableAdvertisingIdentifiers" },
+        { "id": "af.config.placeholderBanner", "type": "banner", "note": "visible while devKey/appId still starts with REPLACE_" },
+        { "id": "af.config.save", "type": "button", "action": "saveConfig" },
+        { "id": "af.config.saveRestart", "type": "button", "action": "saveConfigAndRestartProcess" },
+        { "id": "af.config.reset", "type": "button", "action": "resetConfigToDefaults" },
+        { "id": "af.config.export", "type": "button", "action": "exportConfigJson" },
+        { "id": "af.config.importJson", "type": "textarea", "action": "importConfigJson" },
+        { "id": "af.config.import", "type": "button", "action": "importConfigJson" }
+      ]
+    },
+    {
+      "id": "lifecycle", "title": "Lifecycle",
+      "controls": [
+        { "id": "af.lifecycle.status", "type": "readout", "note": "initialized / sessionReady / preconditions (consent, ATT) / started / stopped, with timestamps" },
+        { "id": "af.lifecycle.afUid", "type": "readout" },
+        { "id": "af.lifecycle.sdkVersion", "type": "readout" },
+        { "id": "af.lifecycle.startNow", "type": "button", "action": "start" },
+        { "id": "af.lifecycle.startDelayed", "type": "button", "action": "startAfterDelay" },
+        { "id": "af.lifecycle.stop", "type": "button", "action": "stop(true)" },
+        { "id": "af.lifecycle.resume", "type": "button", "action": "stop(false)" },
+        { "id": "af.lifecycle.logSession", "type": "button", "action": "simulate foreground: logSession (Android) / re-fire session-ready path" },
+        { "id": "af.lifecycle.clearLocalState", "type": "button", "action": "clear persisted harness state" }
+      ]
+    },
+    {
+      "id": "events", "title": "Events & Payloads",
+      "controls": [
+        { "id": "af.events.preset", "type": "picker", "source": "events.json#standardEvents" },
+        { "id": "af.events.name", "type": "text" },
+        { "id": "af.events.params", "type": "json-editor" },
+        { "id": "af.events.send", "type": "button", "action": "logEvent" },
+        { "id": "af.events.revenue", "type": "number" },
+        { "id": "af.events.currency", "type": "text" },
+        { "id": "af.events.orderId", "type": "text" },
+        { "id": "af.events.purchaseType", "type": "picker", "source": "events.json#purchaseTypes" },
+        { "id": "af.events.receipt", "type": "textarea", "note": "Android: purchase token; iOS: StoreKit transactionId; mutated freely" },
+        { "id": "af.events.productId", "type": "text" },
+        { "id": "af.events.sendPurchase", "type": "button", "action": "logEvent(af_purchase) with the payload above" },
+        { "id": "af.events.validatePurchase", "type": "button", "action": "validateAndLogInAppPurchase" },
+        { "id": "af.events.result", "type": "readout", "note": "last callback: success / error code + body" }
+      ]
+    },
+    {
+      "id": "deeplink", "title": "Deep Links",
+      "controls": [
+        { "id": "af.deeplink.url", "type": "text" },
+        { "id": "af.deeplink.perform", "type": "button", "action": "performDeepLinking(url, shouldTriggerSession)" },
+        { "id": "af.deeplink.openInApp", "type": "button", "action": "route url through the OS (Linking / intent / UIApplication.open)" },
+        { "id": "af.deeplink.samples", "type": "list", "source": "events.json#deepLinkTests" },
+        { "id": "af.deeplink.last", "type": "json-readout", "note": "last UDL result: status, deep_link_value, deep_link_sub1..n, isDeferred, clickEvent, matchType, mediaSource, campaign" },
+        { "id": "af.deeplink.legacyAttrs", "type": "json-readout", "note": "raw dl_attrs / query params of the last inbound URL (legacy + scheme links)" },
+        { "id": "af.deeplink.routeResult", "type": "readout", "note": "resolved in-app route, e.g. detail/sku_1003" },
+        { "id": "af.deeplink.history", "type": "list" },
+        { "id": "af.deeplink.clear", "type": "button" }
+      ]
+    },
+    {
+      "id": "attribution", "title": "Attribution",
+      "controls": [
+        { "id": "af.attribution.gcd", "type": "json-readout", "note": "latest onConversionDataSuccess / Fail payload, pretty printed" },
+        { "id": "af.attribution.udl", "type": "json-readout", "note": "latest UDL payload (SDK 7 replaces onAppOpenAttribution / onAttributionFailure)" },
+        { "id": "af.attribution.copy", "type": "button" }
+      ]
+    },
+    {
+      "id": "privacy", "title": "Privacy & Identity",
+      "controls": [
+        { "id": "af.privacy.gdpr", "type": "switch", "bind": "consent.isUserSubjectToGDPR" },
+        { "id": "af.privacy.dataUsage", "type": "tri-state", "bind": "consent.hasConsentForDataUsage" },
+        { "id": "af.privacy.adsPersonalization", "type": "tri-state", "bind": "consent.hasConsentForAdsPersonalization" },
+        { "id": "af.privacy.adStorage", "type": "tri-state", "bind": "consent.hasConsentForAdStorage" },
+        { "id": "af.privacy.applyConsent", "type": "button", "action": "setConsentData" },
+        { "id": "af.privacy.applyAtStartup", "type": "switch", "bind": "consent.applyAtStartup" },
+        { "id": "af.privacy.coppa", "type": "switch", "bind": "coppaMode" },
+        { "id": "af.privacy.anonymize", "type": "switch", "bind": "anonymizeUser" },
+        { "id": "af.privacy.sharingFilter", "type": "text", "bind": "sharingFilter", "note": "comma-separated partners, or 'all'" },
+        { "id": "af.privacy.applySharingFilter", "type": "button", "action": "setSharingFilterForPartners" },
+        { "id": "af.privacy.clearPii", "type": "button", "action": "clearUserPii (where available)" },
+        { "id": "af.privacy.att.status", "type": "readout", "platforms": ["ios"] },
+        { "id": "af.privacy.att.request", "type": "button", "platforms": ["ios"] },
+        { "id": "af.privacy.skan.updateConversionValue", "type": "button", "platforms": ["ios"], "action": "SKAdNetwork.updatePostbackConversionValue(fine, coarse, lockWindow) hook" },
+        { "id": "af.privacy.skan.register", "type": "button", "platforms": ["ios"], "action": "SKAdNetwork.registerAppForAdNetworkAttribution / AdAttributionKit hook" },
+        { "id": "af.privacy.skan.disable", "type": "switch", "bind": "disableSKAdNetwork", "platforms": ["ios"] },
+        { "id": "af.privacy.installReferrer.query", "type": "button", "platforms": ["android"], "action": "query Google Play Install Referrer and show raw referrer string, click/install timestamps" },
+        { "id": "af.privacy.installReferrer.result", "type": "json-readout", "platforms": ["android"] },
+        { "id": "af.privacy.privacySandbox.status", "type": "readout", "platforms": ["android"], "note": "AdServices / Topics / Attribution Reporting availability + SDK extension level" },
+        { "id": "af.privacy.uninstall.token", "type": "readout" },
+        { "id": "af.privacy.uninstall.register", "type": "button", "action": "Android updateServerUninstallToken / iOS registerUninstall with the last push token (or a pasted one)" }
+      ]
+    },
+    {
+      "id": "logs", "title": "Logs",
+      "controls": [
+        { "id": "af.logs.filter", "type": "text" },
+        { "id": "af.logs.list", "type": "list", "note": "ring buffer of 500 lines; format `HH:mm:ss.SSS [TAG] message`; tags: LIFECYCLE CONFIG EVENT UDL GCD CONSENT PRIVACY DEEPLINK ERROR" },
+        { "id": "af.logs.copy", "type": "button" },
+        { "id": "af.logs.clear", "type": "button" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "af-web-shop-harness",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static e-commerce test shop for the AppsFlyer Web SDK with a runtime switch to S2S JavaScript requests.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "start": "python3 -m http.server 8080",
+    "relay": "node relay/server.mjs"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "currency": "USD",
+  "products": [
+    { "id": "sku_1001", "name": "Running Shoes", "category": "shoes", "price": 79.99, "description": "Lightweight everyday trainers." },
+    { "id": "sku_1002", "name": "Denim Jacket", "category": "apparel", "price": 59.50, "description": "Classic blue denim, relaxed fit." },
+    { "id": "sku_1003", "name": "Wireless Earbuds", "category": "electronics", "price": 49.00, "description": "Bluetooth 5.3, 24h battery." },
+    { "id": "sku_1004", "name": "Smart Watch", "category": "electronics", "price": 129.99, "description": "Heart-rate, GPS and sleep tracking." },
+    { "id": "sku_1005", "name": "Backpack", "category": "accessories", "price": 39.90, "description": "25L water-resistant daypack." },
+    { "id": "sku_1006", "name": "Sunglasses", "category": "accessories", "price": 24.99, "description": "UV400 polarized lenses." },
+    { "id": "sku_1007", "name": "Coffee Maker", "category": "home", "price": 89.00, "description": "12-cup programmable brewer." },
+    { "id": "sku_1008", "name": "Yoga Mat", "category": "fitness", "price": 19.95, "description": "6mm non-slip mat." }
+  ]
+}

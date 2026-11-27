@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "purchaseTypes": ["one_time_purchase", "subscription"],
+  "standardEvents": [
+    { "name": "af_login", "label": "Login", "params": { "af_registration_method": "email" } },
+    { "name": "af_complete_registration", "label": "Registration", "params": { "af_registration_method": "email" } },
+    { "name": "af_list_view", "label": "List view", "params": { "af_content_list": ["sku_1001", "sku_1002", "sku_1003"] } },
+    { "name": "af_search", "label": "Search", "params": { "af_search_string": "earbuds" } },
+    { "name": "af_content_view", "label": "Content view", "params": { "af_content_id": "sku_1003", "af_content_type": "electronics", "af_price": 49.0, "af_currency": "USD" } },
+    { "name": "af_add_to_cart", "label": "Add to cart", "params": { "af_content_id": "sku_1003", "af_price": 49.0, "af_quantity": 1, "af_currency": "USD" } },
+    { "name": "af_add_to_wishlist", "label": "Add to wishlist", "params": { "af_content_id": "sku_1003", "af_price": 49.0, "af_currency": "USD" } },
+    { "name": "af_initiated_checkout", "label": "Initiated checkout", "params": { "af_price": 49.0, "af_quantity": 1, "af_content_id": "sku_1003", "af_currency": "USD" } },
+    { "name": "af_purchase", "label": "Purchase", "params": { "af_revenue": 49.0, "af_currency": "USD", "af_order_id": "order_test_0001", "af_content_id": "sku_1003", "af_quantity": 1 } },
+    { "name": "af_purchase", "label": "Purchase (EUR, 2 items)", "params": { "af_revenue": 98.0, "af_currency": "EUR", "af_order_id": "order_test_0002", "af_content_id": ["sku_1003", "sku_1008"], "af_quantity": 2 } },
+    { "name": "af_subscribe", "label": "Subscribe", "params": { "af_revenue": 9.99, "af_currency": "USD", "af_content_id": "premium_monthly" } },
+    { "name": "af_invite", "label": "Invite", "params": { "af_channel": "app_invite" } },
+    { "name": "custom_test_event", "label": "Custom (free-form)", "params": { "key": "value", "n": 1, "flag": true } }
+  ],
+  "purchasePayloadTemplates": [
+    {
+      "id": "android_one_time", "platform": "android", "purchaseType": "one_time_purchase",
+      "productId": "sku_1003", "receipt": "REPLACE_WITH_PLAY_PURCHASE_TOKEN",
+      "revenue": 49.0, "currency": "USD", "orderId": "GPA.0000-0000-0000-00000",
+      "note": "validateAndLogInAppPurchase on Android takes (purchaseType, purchaseToken, productId) + additional params; the token must be real for server-side validation to succeed."
+    },
+    {
+      "id": "android_subscription", "platform": "android", "purchaseType": "subscription",
+      "productId": "premium_monthly", "receipt": "REPLACE_WITH_PLAY_PURCHASE_TOKEN",
+      "revenue": 9.99, "currency": "USD", "orderId": "GPA.0000-0000-0000-00001"
+    },
+    {
+      "id": "ios_one_time", "platform": "ios", "purchaseType": "one_time_purchase",
+      "productId": "sku_1003", "receipt": "REPLACE_WITH_STOREKIT_TRANSACTION_ID",
+      "revenue": 49.0, "currency": "USD", "orderId": "2000000000000001",
+      "note": "iOS SDK 7 validates by StoreKit transactionId (not the base64 receipt)."
+    },
+    {
+      "id": "ios_subscription", "platform": "ios", "purchaseType": "subscription",
+      "productId": "premium_monthly", "receipt": "REPLACE_WITH_STOREKIT_TRANSACTION_ID",
+      "revenue": 9.99, "currency": "USD", "orderId": "2000000000000002"
+    }
+  ],
+  "deepLinkTests": [
+    {
+      "id": "udl_sku", "label": "UDL: product detail (sku_1003)",
+      "oneLink": "https://{oneLinkHost}/{oneLinkTemplateId}?pid=test_media&c=udl_sku&deep_link_value=sku_1003&deep_link_sub1=hello&deep_link_sub2=world",
+      "scheme": "{scheme}://shop?deep_link_value=sku_1003&deep_link_sub1=hello&deep_link_sub2=world",
+      "expectRoute": "detail/sku_1003"
+    },
+    {
+      "id": "udl_cart", "label": "UDL: cart",
+      "oneLink": "https://{oneLinkHost}/{oneLinkTemplateId}?pid=test_media&c=udl_cart&deep_link_value=cart",
+      "scheme": "{scheme}://shop?deep_link_value=cart",
+      "expectRoute": "cart"
+    },
+    {
+      "id": "udl_checkout", "label": "UDL: checkout",
+      "oneLink": "https://{oneLinkHost}/{oneLinkTemplateId}?pid=test_media&c=udl_checkout&deep_link_value=checkout",
+      "scheme": "{scheme}://shop?deep_link_value=checkout",
+      "expectRoute": "checkout"
+    },
+    {
+      "id": "udl_unknown", "label": "UDL: unknown value (no route)",
+      "oneLink": "https://{oneLinkHost}/{oneLinkTemplateId}?pid=test_media&c=udl_unknown&deep_link_value=does_not_exist",
+      "scheme": "{scheme}://shop?deep_link_value=does_not_exist",
+      "expectRoute": null
+    },
+    {
+      "id": "legacy_dl_attrs", "label": "Legacy: dl_attrs + custom params, no deep_link_value",
+      "scheme": "{scheme}://shop?dl_attrs=%7B%22promo%22%3A%22SPRING%22%7D&af_sub1=legacy&sku=sku_1005",
+      "expectRoute": null,
+      "note": "Exercises the legacy-parameter inspector; routing ignores it (UDL-only routing)."
+    },
+    {
+      "id": "udl_many_subs", "label": "UDL: deep_link_sub1..5",
+      "oneLink": "https://{oneLinkHost}/{oneLinkTemplateId}?pid=test_media&c=udl_subs&deep_link_value=sku_1008&deep_link_sub1=a&deep_link_sub2=b&deep_link_sub3=c&deep_link_sub4=d&deep_link_sub5=e",
+      "scheme": "{scheme}://shop?deep_link_value=sku_1008&deep_link_sub1=a&deep_link_sub2=b&deep_link_sub3=c&deep_link_sub4=d&deep_link_sub5=e",
+      "expectRoute": "detail/sku_1008"
+    }
+  ]
+}

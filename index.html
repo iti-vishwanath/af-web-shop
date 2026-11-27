@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AF Web Shop</title>
+  <meta name="description" content="Test shop for AppsFlyer Web SDK and server-to-server web measurement.">
+  <meta name="color-scheme" content="light dark">
+  <!-- Hardening that cannot break the AppsFlyer SDK: no plugins, no <base> hijack, forms stay on this origin. -->
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%8D%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+  <!--
+    The AppsFlyer Web SDK is NOT hard-coded here. js/transports/websdk.js injects the same queue + script that
+    "Integrate AppsFlyer Web SDK" documents, but only when the selected mode needs it (sdk or both) and the
+    Web SDK ID is not a placeholder. In s2s mode no AppsFlyer script is loaded at all.
+  -->
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>This test shop needs JavaScript.</noscript>
+  <script type="module">
+    import { boot } from './js/app.js';
+    boot().catch((e) => { document.getElementById('app').textContent = 'Startup failed: ' + e.message; console.error(e); });
+  </script>
+</body>
+</html>

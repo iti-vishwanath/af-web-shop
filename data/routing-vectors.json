@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "_comment": "Unit-test vectors for the UDL router. Input is the deep_link_value; output is the route string every platform must produce (null = stay put). Routes: list | cart | checkout | debug | detail/<sku>. Only values that exist in catalog.json route to detail.",
+  "vectors": [
+    { "deep_link_value": "sku_1001", "route": "detail/sku_1001" },
+    { "deep_link_value": "sku_1008", "route": "detail/sku_1008" },
+    { "deep_link_value": "cart", "route": "cart" },
+    { "deep_link_value": "checkout", "route": "checkout" },
+    { "deep_link_value": "debug", "route": "debug" },
+    { "deep_link_value": "list", "route": "list" },
+    { "deep_link_value": "sku_9999", "route": null },
+    { "deep_link_value": "", "route": null },
+    { "deep_link_value": null, "route": null },
+    { "deep_link_value": "CART", "route": null }
+  ],
+  "urlParsing": [
+    { "url": "androidnative://shop?deep_link_value=sku_1003&deep_link_sub1=hello", "query": { "deep_link_value": "sku_1003", "deep_link_sub1": "hello" } },
+    { "url": "iosnative://shop?dl_attrs=%7B%22promo%22%3A%22SPRING%22%7D&af_sub1=legacy", "query": { "dl_attrs": "{\"promo\":\"SPRING\"}", "af_sub1": "legacy" } },
+    { "url": "https://x.onelink.me/AbCd?pid=p&c=c&deep_link_value=cart", "query": { "pid": "p", "c": "c", "deep_link_value": "cart" } }
+  ],
+  "templateExpansion": [
+    { "template": "{scheme}://shop?deep_link_value=cart", "vars": { "scheme": "afshoprn" }, "result": "afshoprn://shop?deep_link_value=cart" },
+    { "template": "https://{oneLinkHost}/{oneLinkTemplateId}?pid=t", "vars": { "oneLinkHost": "h.onelink.me", "oneLinkTemplateId": "T1" }, "result": "https://h.onelink.me/T1?pid=t" }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "af-shop/runtime-config/v1",
+  "title": "AF Shop harness runtime config",
+  "description": "Persisted by every platform under the key `af_harness_config_v1` as this exact JSON. `x-apply`: `live` = can be applied to a running SDK; `restart` = SDK 7 init/identity is once-per-process, so the process must be restarted (Config tab: 'Save & restart').",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["devKey", "appId"],
+  "properties": {
+    "devKey":  { "type": "string", "x-apply": "restart", "description": "AppsFlyer SDK dev key." },
+    "appId":   { "type": "string", "x-apply": "restart", "description": "iOS: numeric Apple app id (no 'id' prefix). Android: package name (informational; Android init takes no app id)." },
+    "customerUserId": { "type": "string", "x-apply": "live", "description": "Empty string = unset (null)." },
+    "isDebug": { "type": "boolean", "x-apply": "live", "description": "Android setDebugLog / iOS isDebug / RN+Flutter enableDebug." },
+    "waitForATT": { "type": "boolean", "x-apply": "restart", "x-platforms": ["ios"], "description": "iOS: hold start() until the ATT prompt resolves. Ignored on Android." },
+    "manualStart": { "type": "boolean", "x-apply": "restart", "description": "When true the app never calls start() automatically after SessionReady; the tester presses Start in the Lifecycle tab." },
+    "startDelayMs": { "type": "integer", "minimum": 0, "x-apply": "restart", "description": "Automatic start() is delayed this long after all pre-conditions are met (simulated late start)." },
+    "anonymizeUser": { "type": "boolean", "x-apply": "live" },
+    "host": { "type": "string", "x-apply": "restart", "description": "setHost(hostPrefix, host). Empty = default." },
+    "hostPrefix": { "type": "string", "x-apply": "restart" },
+    "minTimeBetweenSessions": { "type": "integer", "minimum": 0, "x-apply": "restart", "description": "Seconds." },
+    "deepLinkTimeoutMs": { "type": "integer", "minimum": 0, "x-apply": "restart" },
+    "oneLinkHost": { "type": "string", "x-apply": "restart", "description": "Used by sample links and invite generation. Android App Link host is fixed at build time (manifest placeholder); changing it here does not change verified hosts." },
+    "oneLinkTemplateId": { "type": "string", "x-apply": "restart" },
+    "currencyCode": { "type": "string", "x-apply": "restart" },
+    "disableAdvertisingIdentifiers": { "type": "boolean", "x-apply": "restart" },
+    "disableSKAdNetwork": { "type": "boolean", "x-apply": "restart", "x-platforms": ["ios"] },
+    "disableIDFVCollection": { "type": "boolean", "x-apply": "restart", "x-platforms": ["ios"] },
+    "coppaMode": {
+      "type": "boolean", "x-apply": "live",
+      "description": "Harness preset (the SDK has no single COPPA switch): anonymizeUser(true) + setSharingFilterForPartners(['all']) + consent all false + disable advertising identifiers (restart). iOS strict mode is a build-time CocoaPods/SPM variant, see docs/runbook.md."
+    },
+    "sharingFilter": { "type": "array", "items": { "type": "string" }, "x-apply": "live", "description": "setSharingFilterForPartners; ['all'] = all partners; [] = clear." },
+    "consent": {
+      "type": "object", "additionalProperties": false, "x-apply": "live",
+      "required": ["isUserSubjectToGDPR"],
+      "properties": {
+        "isUserSubjectToGDPR": { "type": "boolean" },
+        "hasConsentForDataUsage": { "type": ["boolean", "null"] },
+        "hasConsentForAdsPersonalization": { "type": ["boolean", "null"] },
+        "hasConsentForAdStorage": { "type": ["boolean", "null"] },
+        "applyAtStartup": { "type": "boolean", "description": "Re-apply setConsentData right after init, before start()." }
+      }
+    }
+  }
+}

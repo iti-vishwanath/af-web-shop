@@ -1,0 +1,71 @@
+# Test, then publish the static site to GitHub Pages.
+# This workflow only runs when the contents of web/ are the ROOT of the GitHub repository.
+# (If you keep the whole SDK_Project monorepo, move this file to .github/workflows/ and add
+#  `working-directory: web` / `path: web` where marked.)
+#
+# Safety notes
+#  - Default token permission is read-only; only the deploy job gets pages/id-token write.
+#  - Only the files the browser needs are published (see "Assemble site"). Tests, the relay, and the
+#    mobile seed file data/defaults.json are NOT published.
+#  - No secrets are used. The S2S token is typed in by the person using the page (direct route), kept in
+#    memory only, and never stored in this repo or in browser storage.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check js/app.js
+      - run: node --test "tests/*.test.mjs"   # monorepo: add working-directory: web
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Assemble site (allow-list only)
+        run: |
+          mkdir -p _site/data
+          cp index.html _site/
+          cp -r css js _site/
+          cp data/catalog.json data/events.json _site/data/
+          touch _site/.nojekyll
+          # Fail the deploy if anything that looks like a secret slipped in.
+          if grep -rEn 'Bearer [A-Za-z0-9]{24,}|"(devKey|s2sToken)": *"[A-Za-z0-9]{20,}"' _site; then
+            echo "Possible secret in published files"; exit 1
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
